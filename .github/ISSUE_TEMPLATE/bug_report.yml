@@ -1,0 +1,144 @@
+name: 🐛 Báo lỗi
+description: Báo một lỗi hoặc hành vi không đúng của Agent Dock
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã báo lỗi. Điền càng cụ thể, lỗi càng được sửa nhanh.
+
+        **Trước khi gửi:**
+        - Cập nhật lên bản mới nhất. Số version nằm ở cuối menu thả xuống (dòng "Version …").
+        - Đọc mục **Hạn chế đã biết** trong README. Ví dụ: icon bị ẩn khi menu bar quá đông cạnh notch, hoặc usage chỉ cập nhật qua `claude /usage` và statusLine.
+        - Mỗi issue chỉ báo một lỗi.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Kiểm tra trước
+      options:
+        - label: Mình đã tìm trong các issue đang có và chưa thấy ai báo lỗi này
+          required: true
+        - label: Mình đã đọc mục "Hạn chế đã biết" trong README và lỗi này không nằm trong đó
+          required: true
+        - label: Mình đang dùng bản mới nhất
+          required: true
+        - label: Máy đã cài Node.js (`node -v` in ra số version)
+          required: true
+
+  - type: textarea
+    id: whats-wrong
+    attributes:
+      label: Lỗi là gì?
+      description: Điều gì đang xảy ra mà lẽ ra không nên xảy ra?
+      placeholder: Icon trên menu bar biến mất khi Claude đang chạy lệnh dài.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Lẽ ra phải thế nào?
+      placeholder: Icon vẫn hiện, label tự rút gọn khi không đủ chỗ.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện
+      placeholder: |
+        1. Mở Claude Code trong terminal
+        2. Gửi một prompt khiến Claude chạy lệnh lâu
+        3. Đợi khoảng 1 phút
+        4. Icon trên menu bar biến mất
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Lỗi nằm ở phần nào?
+      multiple: true
+      options:
+        - Icon / chữ trên menu bar
+        - Danh sách session trong menu
+        - Usage (Your usage limits)
+        - Cài đặt hook / statusLine (~/.claude/settings.json)
+        - App tự mở / tự thoát
+        - Khác
+    validations:
+      required: true
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Bạn dùng Claude Code ở đâu?
+      multiple: true
+      options:
+        - Claude Desktop (tab Code)
+        - Terminal (CLI)
+        - VS Code / Cursor
+        - Khác
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: Version của Agent Dock
+      description: Dòng "Version …" ở cuối menu thả xuống
+      placeholder: "0.0.1"
+    validations:
+      required: true
+
+  - type: input
+    id: macos-version
+    attributes:
+      label: Version macOS
+      placeholder: "15.6 (Sequoia)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: display
+    attributes:
+      label: Màn hình có notch không?
+      description: Nhiều lỗi về icon menu bar chỉ xảy ra trên màn hình có notch.
+      options:
+        - MacBook có notch
+        - Mac không có notch
+        - Màn hình ngoài
+        - Không rõ
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Tùy chọn đang bật
+      description: Show text & timer, Show usage, Icon color (Orange / System)…
+      placeholder: Show text & timer bật, Show usage tắt, Icon color System
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log (nếu có)
+      description: |
+        Log hook: chạy Claude Code với `AGENT_DOCK_DEBUG=1`, rồi dán vài dòng cuối của `~/.claude/agent-dock/hooks.log`.
+        Log app: chạy `AGENT_DOCK_DEBUG=1 "/Applications/Agent Dock.app/Contents/MacOS/AgentDock"` trong terminal.
+        Xóa bớt đường dẫn, tên project hoặc thông tin riêng tư trước khi dán.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Thông tin thêm
+      description: Ảnh chụp màn hình, video, hoặc ghi chú nếu bạn muốn tự gửi PR sửa lỗi.
+    validations:
+      required: false

@@ -1,0 +1,87 @@
+name: ✨ Đề xuất tính năng
+description: Đề xuất một tính năng mới hoặc cải tiến cho Agent Dock
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã đóng góp ý tưởng. Hãy mô tả vấn đề bạn gặp trước, rồi mới tới giải pháp: một vấn đề rõ ràng thường có nhiều cách giải.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Kiểm tra trước
+      options:
+        - label: Mình đã tìm trong các issue đang có và chưa thấy ai đề xuất ý tưởng này
+          required: true
+        - label: Mỗi issue chỉ đề xuất một tính năng
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề bạn gặp
+      description: Bạn đang cố làm gì, và điều gì khiến việc đó khó hoặc không làm được?
+      placeholder: Mình chạy nhiều session trong cùng một thư mục và không phân biệt được dòng nào là session nào.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Giải pháp đề xuất
+      description: Bạn muốn Agent Dock làm gì? Nếu có thể, mô tả nó hiện ra trên menu bar hoặc trong menu thế nào.
+      placeholder: Hiện tên session (session title) dưới tên thư mục.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Cách khác bạn đã nghĩ tới
+      description: Cách làm khác, hoặc cách bạn đang tạm xoay xở.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Liên quan tới phần nào?
+      multiple: true
+      options:
+        - Icon / chữ trên menu bar
+        - Danh sách session trong menu
+        - Usage (Your usage limits)
+        - Tùy chọn / cài đặt
+        - Cài đặt, cập nhật, gỡ app
+        - Khác
+    validations:
+      required: true
+
+  - type: dropdown
+    id: importance
+    attributes:
+      label: Mức độ cần thiết với bạn
+      options:
+        - Có thì tốt
+        - Khá cần, sẽ dùng thường xuyên
+        - Rất cần, đang cản trở công việc
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Thông tin thêm
+      description: Ảnh chụp, bản phác thảo, hoặc app khác đã làm điều tương tự.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Đóng góp
+      options:
+        - label: Mình muốn tự làm tính năng này và gửi PR
+          required: false
