@@ -7,6 +7,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const cp = require("child_process");
+const { writeTextAtomic } = require("./common");
 
 const home = os.homedir();
 const dataDir = path.join(home, ".claude", "agent-dock");
@@ -39,7 +40,7 @@ function uninstall() {
     else delete settings.statusLine;
   }
 
-  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
+  writeTextAtomic(settingsPath, JSON.stringify(settings, null, 2) + "\n"); // keeps its mode and symlink
   return true;
 }
 

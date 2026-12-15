@@ -12,7 +12,7 @@ c.readStdin().then((raw) => {
   try { p = JSON.parse(raw || "{}"); } catch {}
   const sid = c.safeId(p.session_id);
   const statePath = path.join(c.stateDir, sid + ".json");
-  fs.mkdirSync(c.stateDir, { recursive: true });
+  c.ensureDir(c.stateDir);
 
   if (event === "start" && c.appRemoved()) {
     // The app went to the Trash: take Agent Dock out of settings.json, as uninstall.js does.

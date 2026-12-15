@@ -21,6 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // No Dock icon even when run unbundled (the .app also sets LSUIElement).
         NSApp.setActivationPolicy(.accessory)
+        // Everything the app writes under ~/.claude/agent-dock (usage, app path, quit marker,
+        // probe folder) is private to the user: 0600 files, 0700 folders. Child processes
+        // (node install.js, claude -p /usage) inherit this too.
+        umask(0o077)
         AppModel.shared.start()
         if let path = ProcessInfo.processInfo.environment["AGENT_DOCK_SNAPSHOT"] {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Self.snapshotPanel(to: path) }

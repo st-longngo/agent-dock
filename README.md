@@ -49,6 +49,12 @@ Agent Dock có 2 nguồn, cùng ghi vào `~/.claude/agent-dock/usage.json`:
    - Mỗi lần mất khoảng 4 giây. `/usage` là lệnh cục bộ, không gửi prompt nào cho model.
    - Cách này đọc chữ mà Claude Code in ra, nên có thể hỏng khi Claude Code đổi định dạng. Khi đó menu báo lỗi, nguồn statusLine vẫn chạy bình thường, và lần thử lại sẽ cách 15 phút.
 
+## Quyền riêng tư
+- Agent Dock không gửi dữ liệu đi đâu: app và hook không có code kết nối mạng, không có telemetry.
+- Kết nối mạng duy nhất là khi chạy `claude -p /usage`: chính Claude Code hỏi Anthropic về usage bằng tài khoản của bạn. Agent Dock không đọc token hay mật khẩu.
+- Mọi dữ liệu nằm trong `~/.claude/agent-dock/`, chỉ chủ máy đọc được (thư mục `700`, file `600`).
+- App đọc 8 KB cuối của transcript, chỉ trong bộ nhớ, để biết Claude vừa bị ngắt; không lưu nội dung hội thoại.
+
 ## Gỡ cài đặt
 
 Kéo app vào Thùng rác là đủ. macOS không chạy gì khi xóa app, nên việc dọn dẹp do hook đảm nhận:

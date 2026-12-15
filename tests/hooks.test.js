@@ -200,3 +200,67 @@ test("SessionStart keeps the hooks while the app is in place, or its location is
   startSession(home2);
   assert.strictEqual(ourCount(readSettings(home2)), 8);
 });
+
+// --- Privacy and safe writes -------------------------------------------------------------
+
+const modeOf = (p) => fs.statSync(p).mode & 0o777;
+const leftoverTmp = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith(".tmp"));
+
+test("data folder, scripts, state and usage files are private to the user", () => {
+  const home = tmpHome();
+  writeSettings(home, { statusLine: { type: "command", command: "echo orig" } });
+  run(home, "install.js");
+  const dir = dataDir(home);
+  assert.strictEqual(modeOf(dir), 0o700);
+  assert.strictEqual(modeOf(path.join(dir, "update.js")), 0o700);
+  assert.strictEqual(modeOf(path.join(dir, "config.json")), 0o600, "holds the original statusLine command");
+  assert.strictEqual(modeOf(settingsPath(home) + ".bak-agentdock"), 0o600);
+
+  run(home, "lifecycle.js", ["start"], JSON.stringify({ session_id: "p1", cwd: "/tmp/x" }));
+  assert.strictEqual(modeOf(path.join(dir, "state.d")), 0o700);
+  assert.strictEqual(modeOf(path.join(dir, "state.d", "p1.json")), 0o600);
+
+  runInstalled(home, "statusline.js", [], JSON.stringify({
+    rate_limits: { five_hour: { used_percentage: 5, resets_at: 1 } },
+  }));
+  assert.strictEqual(modeOf(path.join(dir, "usage.json")), 0o600);
+  assert.deepStrictEqual(leftoverTmp(dir), []);
+});
+
+test("reinstall tightens files left readable by an earlier version", () => {
+  const home = tmpHome();
+  run(home, "install.js");
+  const dir = dataDir(home);
+  fs.mkdirSync(path.join(dir, "state.d"), { recursive: true });
+  const old = path.join(dir, "state.d", "old.json");
+  fs.writeFileSync(old, "{}");
+  fs.chmodSync(old, 0o644);
+  fs.chmodSync(path.join(dir, "state.d"), 0o755);
+  fs.chmodSync(dir, 0o755);
+
+  run(home, "install.js");
+  assert.strictEqual(modeOf(dir), 0o700);
+  assert.strictEqual(modeOf(path.join(dir, "state.d")), 0o700);
+  assert.strictEqual(modeOf(old), 0o600);
+});
+
+test("settings.json keeps its mode, stays a symlink, and is never left half-written", () => {
+  const home = tmpHome();
+  fs.writeFileSync(settingsPath(home), JSON.stringify({ model: "opus" }));
+  fs.chmodSync(settingsPath(home), 0o640);
+  run(home, "install.js");
+  assert.strictEqual(modeOf(settingsPath(home)), 0o640);
+  assert.deepStrictEqual(leftoverTmp(path.join(home, ".claude")), []);
+
+  // Dotfiles setups symlink settings.json: the link must survive and its target get the hooks.
+  const home2 = tmpHome();
+  const real = path.join(home2, "dotfiles-settings.json");
+  fs.writeFileSync(real, JSON.stringify({ model: "opus" }));
+  fs.symlinkSync(real, settingsPath(home2));
+  run(home2, "install.js");
+  assert.ok(fs.lstatSync(settingsPath(home2)).isSymbolicLink(), "symlink kept");
+  assert.strictEqual(ourCount(JSON.parse(fs.readFileSync(real, "utf8"))), 8);
+  run(home2, "uninstall.js");
+  assert.ok(fs.lstatSync(settingsPath(home2)).isSymbolicLink(), "symlink kept on uninstall");
+  assert.strictEqual(ourCount(JSON.parse(fs.readFileSync(real, "utf8"))), 0);
+});

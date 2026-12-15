@@ -22,11 +22,54 @@ const appPathFile = path.join(dataDir, "app-path");
 
 const safeId = (s) => String(s || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 64) || "unknown";
 
+// Agent Dock's files are private to the user: other accounts on the Mac must not read session
+// folders, transcript paths, usage, or the saved statusLine command (which may hold a secret).
+// Hooks run with Claude Code's umask (usually 022), so modes are set explicitly.
+const DIR_MODE = 0o700;
+const FILE_MODE = 0o600;
+const SCRIPT_MODE = 0o700;
+
+function ensureDir(dir) {
+  fs.mkdirSync(dir, { recursive: true, mode: DIR_MODE });
+}
+
+// Write a file atomically: a temp file beside it, then rename. Readers (Claude Code reading
+// settings.json included) never see half a file, even if the machine dies mid-write.
+// A symlinked file (dotfiles) is followed, so the link survives and its target is updated.
+// `mode` defaults to the file's current mode, else private.
+function writeTextAtomic(file, text, mode) {
+  let target = file;
+  try { target = fs.realpathSync(file); } catch {}
+  let m = mode;
+  if (m === undefined) {
+    try { m = fs.statSync(target).mode & 0o777; } catch { m = FILE_MODE; }
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true, mode: DIR_MODE });
+  const tmp = `${target}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(tmp, text, { mode: m });
+    fs.chmodSync(tmp, m); // the create mode is masked by the umask; set it exactly
+    fs.renameSync(tmp, target);
+  } catch (e) {
+    try { fs.rmSync(tmp, { force: true }); } catch {}
+    throw e;
+  }
+}
+
 function writeAtomic(file, obj) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(obj));
-  fs.renameSync(tmp, file);
+  writeTextAtomic(file, JSON.stringify(obj), FILE_MODE);
+}
+
+// Make an existing data folder private (installs made before files were). Scripts keep
+// their execute bit; symlinks are left alone.
+function lockDown(dir) {
+  let entries = [];
+  try { fs.chmodSync(dir, DIR_MODE); entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) lockDown(p);
+    else if (e.isFile()) { try { fs.chmodSync(p, e.name.endsWith(".js") ? SCRIPT_MODE : FILE_MODE); } catch {} }
+  }
 }
 
 function readJSON(file, fallback) {
@@ -83,7 +126,7 @@ function appRemoved() {
   if (!recorded) return false;
   if (!inTrash(recorded) && fs.existsSync(recorded)) return false;
   const other = findAppCopy();
-  if (other) { try { fs.writeFileSync(appPathFile, other); } catch {} return false; }
+  if (other) { try { writeTextAtomic(appPathFile, other, FILE_MODE); } catch {} return false; }
   return true;
 }
 
@@ -101,5 +144,6 @@ function findAppCopy() {
 
 module.exports = {
   BUNDLE_ID, EXEC_NAME, dataDir, stateDir, quitMarker, usagePath, statuslineSeenPath, configPath, appPathFile,
+  DIR_MODE, FILE_MODE, SCRIPT_MODE, ensureDir, writeTextAtomic, lockDown,
   safeId, writeAtomic, readJSON, readStdin, resolveSessionPid, appRunning, launchApp, appRemoved,
 };

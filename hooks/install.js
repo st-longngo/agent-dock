@@ -8,6 +8,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const c = require("./common");
 
 const home = os.homedir();
 const dataDir = path.join(home, ".claude", "agent-dock");
@@ -31,12 +32,15 @@ function readJSON(file, fallback) {
 }
 
 function install() {
-  fs.mkdirSync(dataDir, { recursive: true });
-  for (const f of SCRIPTS) fs.copyFileSync(path.join(__dirname, f), path.join(dataDir, f));
+  c.ensureDir(dataDir);
+  for (const f of SCRIPTS) {
+    fs.copyFileSync(path.join(__dirname, f), path.join(dataDir, f));
+    fs.chmodSync(path.join(dataDir, f), c.SCRIPT_MODE);
+  }
   // Run from inside the bundle (…/Agent Dock.app/Contents/Resources/hooks): record where the app
   // lives, so SessionStart can tell when it goes to the Trash. The app rewrites this on each launch.
   const bundle = __dirname.match(/^(.+\.app)\/Contents\/Resources\/hooks$/);
-  if (bundle) fs.writeFileSync(appPathFile, bundle[1]);
+  if (bundle) c.writeTextAtomic(appPathFile, bundle[1], c.FILE_MODE);
 
   let settings;
   try {
@@ -47,7 +51,7 @@ function install() {
   }
   if (fs.existsSync(settingsPath)) {
     const bak = settingsPath + ".bak-agentdock";
-    if (!fs.existsSync(bak)) fs.copyFileSync(settingsPath, bak);
+    if (!fs.existsSync(bak)) { fs.copyFileSync(settingsPath, bak); fs.chmodSync(bak, c.FILE_MODE); }
   }
   settings.hooks = settings.hooks || {};
 
@@ -76,12 +80,13 @@ function install() {
   if (!(current && isOurs(current.command))) {
     const config = (() => { try { return readJSON(configPath, {}); } catch { return {}; } })();
     config.originalStatusLine = current || null;
-    fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+    c.writeTextAtomic(configPath, JSON.stringify(config, null, 2) + "\n", c.FILE_MODE);
   }
   // Keep the user's padding / refreshInterval; only the command becomes ours.
   settings.statusLine = { ...(current || {}), type: "command", command: nodeCmd("statusline.js") };
 
-  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
+  c.writeTextAtomic(settingsPath, JSON.stringify(settings, null, 2) + "\n"); // keeps its mode and symlink
+  c.lockDown(dataDir); // earlier versions left these files readable by other accounts
   console.log("agent-dock: installed hooks and statusLine into", settingsPath);
 }
 

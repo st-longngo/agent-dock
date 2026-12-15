@@ -5,6 +5,13 @@ Mọi thay đổi đáng chú ý của Agent Dock được ghi lại ở đây.
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-15
+
+### Security
+- Dữ liệu của Agent Dock giờ chỉ chủ máy đọc được. Thư mục `~/.claude/agent-dock` có quyền `700`, các file trạng thái, `usage.json` và `config.json` (lệnh statusLine gốc) có quyền `600`. Trước đây các tài khoản khác trên cùng máy đọc được tên project, đường dẫn thư mục và lệnh statusLine.
+- Bản cài trước đó được tự siết quyền khi app chạy lại installer sau lần cập nhật này.
+- `~/.claude/settings.json` được ghi theo kiểu atomic (ghi file tạm rồi đổi tên), nên không bao giờ bị ghi dở nếu máy tắt giữa chừng. File giữ nguyên quyền cũ; nếu là symlink (quản lý dotfiles) thì symlink được giữ và file đích được cập nhật.
+
 ## [0.0.1] - 2026-12-15
 
 Bản phát hành đầu tiên.
@@ -61,5 +68,6 @@ Bản phát hành đầu tiên.
 - Bấm vào một session chỉ đưa app terminal hoặc app Claude lên trước, chưa chuyển đúng tab hay cuộc trò chuyện.
 - Usage limits chỉ có với gói trả phí có giới hạn sử dụng; tài khoản dùng API key không có số liệu này.
 
-[Unreleased]: ../../compare/v0.0.1...HEAD
+[Unreleased]: ../../compare/v0.0.2...HEAD
+[0.0.2]: ../../compare/v0.0.1...v0.0.2
 [0.0.1]: ../../releases/tag/v0.0.1

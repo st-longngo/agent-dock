@@ -89,7 +89,7 @@ body:
     attributes:
       label: Version của Agent Dock
       description: Dòng "Version …" ở cuối menu thả xuống
-      placeholder: "0.0.1"
+      placeholder: "0.0.2"
     validations:
       required: true
 

@@ -21,9 +21,9 @@ c.readStdin().then((raw) => {
 
   if (process.env.AGENT_DOCK_DEBUG === "1") {
     try {
-      fs.mkdirSync(c.dataDir, { recursive: true });
+      c.ensureDir(c.dataDir);
       fs.appendFileSync(path.join(c.dataDir, "hooks.log"),
-        `${new Date().toISOString()} [${event}] tool=${p.tool_name || "-"} type=${p.notification_type || "-"} keys=${Object.keys(p).join(",")}\n`);
+        `${new Date().toISOString()} [${event}] tool=${p.tool_name || "-"} type=${p.notification_type || "-"} keys=${Object.keys(p).join(",")}\n`, { mode: c.FILE_MODE });
     } catch {}
   }
 
