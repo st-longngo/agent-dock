@@ -23,7 +23,34 @@ App tự mở khi một session Claude Code bắt đầu, và tự thoát khi kh
 ## Yêu cầu
 macOS 13+, Node.js, Claude Code (CLI hoặc tab Code của Desktop). Usage limit chỉ có với gói Pro/Max.
 
-## Build và cài
+## Cài đặt
+1. Tải file `AgentDock-<version>.dmg` mới nhất ở trang [Releases](../../releases/latest).
+2. Mở file DMG, kéo **Agent Dock** vào **Applications**.
+3. Mở app một lần (xem mục ngay dưới nếu macOS chặn). Sau đó app tự mở mỗi khi một session Claude Code bắt đầu.
+
+### Khi macOS báo "Agent Dock" Not Opened
+App chưa được Apple notarize, nên lần đầu mở, macOS (Gatekeeper) hiện popup *"Apple could not verify "Agent Dock" is free of malware…"*. Đây không phải dấu hiệu app có mã độc: macOS chỉ không xác minh được người phát hành. Bấm **Done** (đừng bấm *Move to Trash*), rồi làm theo một trong hai cách:
+
+**macOS 15 (Sequoia) trở lên:**
+1. Mở **System Settings → Privacy & Security**, kéo xuống mục **Security**.
+2. Ở dòng *"Agent Dock" was blocked to protect your Mac*, bấm **Open Anyway**.
+3. Mở lại app, bấm **Open Anyway** lần nữa rồi xác nhận bằng mật khẩu hoặc Touch ID.
+
+**macOS 13–14:** bấm chuột phải (hoặc Control-click) vào app trong Applications, chọn **Open**, rồi bấm **Open** trong hộp thoại.
+
+**Hoặc dùng Terminal** (chỉ bỏ cờ quarantine của riêng app này):
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Agent Dock.app"
+```
+
+Chỉ cần làm một lần, các lần mở sau app chạy bình thường. Đừng tắt Gatekeeper cho cả máy (`spctl --master-disable`): lệnh đó bỏ lớp bảo vệ cho mọi app. Nếu muốn chắc file tải về đúng là bản đã phát hành, so mã SHA-256 ghi trong trang release với kết quả của:
+
+```bash
+shasum -a 256 ~/Downloads/AgentDock-*.dmg
+```
+
+## Build và cài từ mã nguồn
 
 ```bash
 ./build.sh --test
@@ -83,6 +110,7 @@ statusLine        ──> hooks/statusline.js            ──> ~/.claude/agent
 ```
 
 ## Hạn chế đã biết
+- App chưa được Apple notarize, nên macOS chặn ở lần mở đầu tiên. Cách mở: xem mục [Khi macOS báo "Agent Dock" Not Opened](#khi-macos-báo-agent-dock-not-opened).
 - Nếu một project tự đặt `statusLine` riêng (trong `.claude/settings.json` của project), session ở project đó không cập nhật usage qua statusLine. Probe chạy ngầm vẫn cập nhật được.
 - Trên MacBook có notch, macOS ẩn hẳn những item không đủ chỗ bên phải notch. Agent Dock tự tính khoảng trống còn lại và rút gọn label: bỏ nhãn trạng thái trước, rồi bỏ timer, chỉ giữ icon. Nếu menu bar quá đông đến mức không còn chỗ cho cả icon thì macOS vẫn sẽ ẩn nó.
 - Bấm vào session chỉ đưa app terminal lên trước, chưa chuyển đúng tab.
